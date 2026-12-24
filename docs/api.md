@@ -35,9 +35,10 @@ control something to write there.
   letters is ignored rather than sent.
 - **biasLatitude** and **biasLongitude** are used only when both are set;
   otherwise the request carries a world-sized bounding box, which Azure Maps
-  requires when no bias point is given.
-- **minCharacters** unset means 3; **maxSuggestions** unset means 5 and is
-  clamped to Azure's range of 1–20.
+  requires when no bias point is given. `0` and `0` together count as unset,
+  because that is what a canvas app hands over for two empty numbers.
+- **minCharacters** unset or `0` means 3; **maxSuggestions** unset or `0`
+  means 5 and is clamped to Azure's range of 1–20.
 - **resolveCoordinates** off (the default) means a pick never calls the
   geocoding API and never touches the latitude and longitude columns. On, a
   pick clears both, calls `geocode` once with the picked address, and writes

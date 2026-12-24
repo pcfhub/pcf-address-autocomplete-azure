@@ -60,11 +60,32 @@ export function minCharactersFrom(raw: number | null | undefined): number {
         : DEFAULT_MIN_CHARACTERS;
 }
 
-/** `maxSuggestions` as the API accepts it: unset → 5, clamped to 1–20. */
+/**
+ * `maxSuggestions` as the API accepts it: unset → 5, clamped to 1–20.
+ *
+ * Unset is `null` on a form and `0` in a canvas app, which has no `null` for
+ * a number, so nothing below 1 is a choice.
+ */
 export function suggestionsFrom(raw: number | null | undefined): number {
-    return typeof raw === 'number' && Number.isFinite(raw)
-        ? Math.min(20, Math.max(1, Math.floor(raw)))
+    return typeof raw === 'number' && Number.isFinite(raw) && raw >= 1
+        ? Math.min(20, Math.floor(raw))
         : DEFAULT_SUGGESTIONS;
+}
+
+/**
+ * The bias point, or `null` for none: both halves, or neither.
+ *
+ * A canvas app hands two unset numbers over as `0` and `0`, which is a real
+ * point — open sea in the Gulf of Guinea, with no address near it — so that
+ * pair is unset. One zero is not: `0, 32.5` is on the equator in Uganda.
+ */
+export function biasFrom(
+    latitude: number | null | undefined,
+    longitude: number | null | undefined,
+): { latitude: number; longitude: number } | null {
+    return typeof latitude === 'number' && typeof longitude === 'number' && (latitude !== 0 || longitude !== 0)
+        ? { latitude, longitude }
+        : null;
 }
 
 export interface SuggestOptions {

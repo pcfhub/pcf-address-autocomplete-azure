@@ -3,6 +3,7 @@ import { IInputs, IOutputs } from './generated/ManifestTypes';
 import { AddressAutocompleteAzureControl, IProps, IStrings } from './components/AddressAutocompleteAzureControl';
 import {
     autocompleteUrl,
+    biasFrom,
     Fault,
     geocodeUrl,
     hostFor,
@@ -174,13 +175,9 @@ export class AddressAutocompleteAzure implements ComponentFramework.ReactControl
             .filter((value): value is string => typeof value === 'string' && value !== '')
             .join(', ');
 
-        const bias =
-            typeof parameters.biasLatitude.raw === 'number' && typeof parameters.biasLongitude.raw === 'number'
-                ? { latitude: parameters.biasLatitude.raw, longitude: parameters.biasLongitude.raw }
-                : null;
         const options = {
             countryRegion: parameters.countryRegion.raw ?? null,
-            bias,
+            bias: biasFrom(parameters.biasLatitude.raw, parameters.biasLongitude.raw),
             top: suggestionsFrom(parameters.maxSuggestions.raw),
         };
         const regionFormat = parameters.regionFormat.raw === 'long' ? 'long' : 'short';

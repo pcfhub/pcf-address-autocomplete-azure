@@ -444,6 +444,39 @@ async function requestChecks() {
         since(clampedMark)[0].url,
     );
 
+    /*
+     * **A canvas app hands an unset number over as `0`, never `null`** — the
+     * formula Studio writes for it, and `Blank()` arrives the same way. Read
+     * as choices, those zeros asked for one suggestion, ranked near the point
+     * at 0, 0 in the Gulf of Guinea.
+     */
+    const untouched = mount({
+        host: 'canvas',
+        inputs: { maxSuggestions: 0, minCharacters: 0, biasLatitude: 0, biasLongitude: 0 },
+    });
+    const untouchedMark = mark();
+
+    await untouched.props().suggest('micro', signal);
+
+    const [zeros] = since(untouchedMark);
+
+    check(
+        'the zeros a canvas app hands over for unset numbers are unset: five suggestions, from the whole world',
+        zeros.url.includes('top=5') && zeros.url.includes('bbox=-180%2C-90%2C180%2C90') && !zeros.url.includes('coordinates='),
+        zeros.url,
+    );
+
+    const equator = mount({ inputs: { biasLatitude: 0, biasLongitude: 32.5 } });
+    const equatorMark = mark();
+
+    await equator.props().suggest('micro', signal);
+
+    check(
+        'a bias point on the equator is still a point: only 0, 0 is unset',
+        since(equatorMark)[0].url.includes('coordinates=32.5%2C0'),
+        since(equatorMark)[0].url,
+    );
+
     const twoLetter = mount({ inputs: { countryRegion: 'usa' } });
     const twoLetterMark = mark();
 
